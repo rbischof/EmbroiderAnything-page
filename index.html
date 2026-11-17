@@ -76,7 +76,8 @@
       </div>
       <div class="controls"><span class="readout">3D view (drag to rotate):</span>
         <div class="seg" id="topo-tex">
-          <button aria-pressed="true" data-tex="photo.jpg">image</button>
+          <button aria-pressed="true" data-tex="strength.jpg">edge strength</button>
+          <button aria-pressed="false" data-tex="image.jpg">image</button>
           <button aria-pressed="false" data-tex="features.jpg">features</button>
         </div>
       </div>
@@ -113,7 +114,7 @@
       <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. Where the features are flat but the image is not, such as wood grain, a luminance term votes too. Plain surfaces take the direction of the structured area around them, weighted by a confidence. Switch the variants to see what each part contributes.</p>
     </div>
     <div class="panel">
-      <div class="view overlay"><img id="dir-base" alt="image"><img class="top" id="dir-lic" alt="direction field"></div>
+      <div class="view overlay"><img class="base" id="dir-base" alt="image"><img class="top" id="dir-lic" alt="direction field"></div>
       <div class="controls">
         <div class="seg" id="dir-var">
           <button aria-pressed="true" data-file="lic_ours.jpg">ours</button>
@@ -122,7 +123,7 @@
           <button aria-pressed="false" data-file="confidence.jpg">confidence</button>
         </div>
       </div>
-      <div class="controls"><span class="readout">image</span><input type="range" id="dir-mix" min="0" max="100" value="70" aria-label="field opacity"><span class="readout">field</span></div>
+      <div class="controls"><span class="readout">image</span><input type="range" id="dir-mix" min="0" max="100" value="90" aria-label="field opacity"><span class="readout">field</span></div>
     </div>
   </div>
 
@@ -220,6 +221,10 @@
   </div>
 </dialog>
 
+<script type="importmap">
+{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

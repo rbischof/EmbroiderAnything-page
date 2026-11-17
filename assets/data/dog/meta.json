@@ -1,0 +1,80 @@
+{
+ "id": "0578",
+ "name": "dog",
+ "width": 864,
+ "height": 1301,
+ "levels": [
+  {
+   "stage": "watershed",
+   "segments": 3144,
+   "file": "seg_00.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 759,
+   "file": "seg_01.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 593,
+   "file": "seg_02.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 436,
+   "file": "seg_03.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 311,
+   "file": "seg_04.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 249,
+   "file": "seg_05.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 201,
+   "file": "seg_06.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 161,
+   "file": "seg_07.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 159,
+   "file": "seg_08.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 122,
+   "file": "seg_09.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 64,
+   "file": "seg_10.jpg"
+  }
+ ],
+ "owned_band_px": 103431,
+ "design_mm": [
+  -3.96,
+  -3.96,
+  69.68073225120195,
+  102.96
+ ],
+ "ridge_threads": 72,
+ "metrics": {
+  "machine_min": 83.0,
+  "stitches": 19643,
+  "cuts": 292,
+  "coverage": 0.9834322490716441,
+  "lpips": 0.04270317032933235,
+  "delta_e": 3.8112897872924805,
+  "threads": 189
+ }
+}

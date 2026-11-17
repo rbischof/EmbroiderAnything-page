@@ -24,6 +24,13 @@ $("#theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
 });
 
+// ---- hero videos: play only while visible; no autoplay for reduced motion
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+for (const v of $$("#hero video")) {
+  if (reduceMotion) { v.autoplay = false; v.pause(); v.controls = true; continue; }
+  new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
+}
+
 // ---- hero captions
 fetch("assets/video/videos.json").then((r) => r.json()).then((v) => {
   for (const cap of $$("[data-cap]")) {
@@ -123,36 +130,50 @@ onExample(floodLoad);
 
 let topo = null;
 async function topoInit() {
-  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-  const { OrbitControls } = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");
+  const THREE = await import("three");
+  const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
   const el = $("#topo3d");
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
-  camera.position.set(0, -2.2, 1.6);
+  camera.position.set(0, -1.15, 2.35);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   scene.add(new THREE.AmbientLight(0xffffff, 0.9));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-1, -1, 2); scene.add(sun);
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(el); resize();
-  topo = { THREE, scene, mesh: null, tex: "photo.jpg" };
+  topo = { THREE, scene, mesh: null, tex: "strength.jpg" };
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
   await topoBuild();
 }
 async function topoBuild() {
   if (!topo) return;
   const { THREE, scene } = topo;
-  const h = pixels(await loadImage(url("height.png")));
-  const aspect = h.width / h.height, nx = 320, ny = Math.round(320 / aspect);
+  const img = await loadImage(url("height.png"));
+  const aspect = img.naturalWidth / img.naturalHeight, nx = 300, ny = Math.round(300 / aspect);
+  // heights at the mesh resolution: area-averaged by the canvas, then two 3x3 box blurs
+  const c = document.createElement("canvas"); c.width = nx; c.height = ny;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, nx, ny);
+  const d = g.getImageData(0, 0, nx, ny).data;
+  let z = Float32Array.from({ length: nx * ny }, (_, k) => d[4 * k] / 255);
+  for (let it = 0; it < 2; it++) {
+    const o = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let s = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const jj = j + dj, ii = i + di;
+        if (jj >= 0 && jj < ny && ii >= 0 && ii < nx) { s += z[jj * nx + ii]; n++; }
+      }
+      o[j * nx + i] = s / n;
+    }
+    z = o;
+  }
   const geo = new THREE.PlaneGeometry(2 * Math.min(aspect, 1.6), (2 * Math.min(aspect, 1.6)) / aspect, nx - 1, ny - 1);
   const pos = geo.attributes.position;
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const x = Math.round((i / (nx - 1)) * (h.width - 1)), y = Math.round((j / (ny - 1)) * (h.height - 1));
-    pos.setZ(j * nx + i, (h.data[4 * (y * h.width + x)] / 255) * 0.22);
-  }
+  for (let k = 0; k < nx * ny; k++) pos.setZ(k, z[k] * 0.25);
   geo.computeVertexNormals();
   const tex = await new THREE.TextureLoader().loadAsync(url(topo.tex));
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -181,8 +202,8 @@ onExample(() => {
 // ---- step 5: direction field
 const dirCurrent = segButtons($("#dir-var"), (b) => ($("#dir-lic").src = url(b.dataset.file)));
 $("#dir-mix").addEventListener("input", (e) => ($("#dir-lic").style.opacity = String(e.target.value / 100)));
-$("#dir-lic").style.opacity = "0.7";
-onExample(() => { $("#dir-base").src = url("photo.jpg"); $("#dir-lic").src = url(dirCurrent().dataset.file); });
+$("#dir-lic").style.opacity = "0.9";
+onExample(() => { $("#dir-base").src = url("image.jpg"); $("#dir-lic").src = url(dirCurrent().dataset.file); });
 
 // ---- step 8: chaining
 const chain = { data: null, stage: "rows" };

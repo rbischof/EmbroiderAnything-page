@@ -142,11 +142,12 @@ def merge_levels(strength, feat, ind, img_g, cfg):
 	counts = np.bincount(atoms.ravel()); sizes = {int(a): int(counts[a]) for a in np.unique(atoms[atoms > 0])}
 	min_px = max(1, int(round(2.4 / cell_mm ** 2)))
 	levels = [("watershed", atoms)]
-	for k in np.geomspace(0.05, 30, 9):
+	for k in np.geomspace(0.002, 30, 24):                 # keep levels at least 15% apart in segment count
 		lab = segmentation._merge_fh(atoms, borders, sizes, float(k), min_px)
 		if int(lab.max()) < 1.15 * cfg.n_regions:
 			break
-		levels.append(("graph merge", lab))
+		if int(lab.max()) < 0.85 * int(levels[-1][1].max()):
+			levels.append(("graph merge", lab))
 	K = segmentation.segment(strength, feat, ind, cfg.n_regions, cell_mm)
 	levels.append(("graph merge", K))
 	final = segmentation.merge_by_blend(K, img_g, strength, cfg.blend_tol_de, cfg.ridge_block)

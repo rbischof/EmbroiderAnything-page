@@ -1,0 +1,88 @@
+{
+ "id": "0323",
+ "name": "rooster",
+ "width": 1253,
+ "height": 1301,
+ "levels": [
+  {
+   "stage": "watershed",
+   "segments": 2447,
+   "file": "seg_00.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 420,
+   "file": "seg_01.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 302,
+   "file": "seg_02.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 204,
+   "file": "seg_03.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 162,
+   "file": "seg_04.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 161,
+   "file": "seg_05.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 150,
+   "file": "seg_06.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 115,
+   "file": "seg_07.jpg"
+  }
+ ],
+ "owned_band_px": 14906,
+ "design_mm": [
+  0.9782778634284268,
+  -2.5541130343379628,
+  94.36633752118696,
+  98.51392311463297
+ ],
+ "ridge_threads": 132,
+ "metrics": {
+  "machine_min": 74.3,
+  "stitches": 15277,
+  "cuts": 276,
+  "coverage": 0.9897861611655563,
+  "lpips": 0.030248496681451797,
+  "delta_e": 4.671982765197754,
+  "threads": 350
+ },
+ "budget": [
+  {
+   "file": "budget_0.jpg",
+   "machine_min": 74.3,
+   "cuts": 276,
+   "segments": 115,
+   "lpips": 0.030248496681451797
+  },
+  {
+   "file": "budget_1.jpg",
+   "machine_min": 48.2,
+   "cuts": 144,
+   "segments": 35,
+   "lpips": 0.057682693004608154
+  },
+  {
+   "file": "budget_2.jpg",
+   "machine_min": 37.7,
+   "cuts": 123,
+   "segments": 20,
+   "lpips": 0.06833533942699432
+  }
+ ]
+}

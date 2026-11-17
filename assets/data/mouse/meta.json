@@ -1,0 +1,65 @@
+{
+ "id": "0335",
+ "name": "mouse",
+ "width": 1301,
+ "height": 909,
+ "levels": [
+  {
+   "stage": "watershed",
+   "segments": 2111,
+   "file": "seg_00.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 422,
+   "file": "seg_01.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 360,
+   "file": "seg_02.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 247,
+   "file": "seg_03.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 162,
+   "file": "seg_04.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 158,
+   "file": "seg_05.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 152,
+   "file": "seg_06.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 134,
+   "file": "seg_07.jpg"
+  }
+ ],
+ "owned_band_px": 36694,
+ "design_mm": [
+  0.9443724668040248,
+  0.9823871067113976,
+  97.78915135482707,
+  68.20313221552502
+ ],
+ "ridge_threads": 92,
+ "metrics": {
+  "machine_min": 103.6,
+  "stitches": 12763,
+  "cuts": 438,
+  "coverage": 0.9811459270736774,
+  "lpips": 0.08043543994426727,
+  "delta_e": 5.500065803527832,
+  "threads": 348
+ }
+}

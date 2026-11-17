@@ -132,6 +132,7 @@
       <div class="step-num">Step 6</div>
       <h3>Border ownership</h3>
       <p>An edge where another part occludes a segment does not belong to that segment's structure, so its stitches should run straight into the edge instead of bending along it. Depth Anything V2 decides which side is closer, and the farther segment ignores the edge in a band along it.</p>
+      <p class="readout">Clearest on <a href="#s-own" data-ex="dog">the dog</a> and <a href="#s-own" data-ex="balloons">the balloons</a>.</p>
     </div>
     <div class="panel">
       <div class="view"><img id="own-img" alt="depth or owned boundaries"></div>
@@ -152,6 +153,7 @@
       <div class="step-num">Step 7</div>
       <h3>Ridge threads</h3>
       <p>A whisker is narrower than one thread, and the watershed places it on a segment boundary, where the fill would sew it in pieces or not at all. Ridges of the edge strength that stand out from their neighborhood get a thread of their own along their centerline. Click to zoom.</p>
+      <p class="readout">Clearest on <a href="#s-ridge" data-ex="mouse">the mouse</a>.</p>
     </div>
     <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads"></div></div>
   </div>

@@ -1,6 +1,6 @@
 """Gallery: generate the pattern of each image with the released code, path-trace it, and save the input crop.
 Worker K of N takes every N-th ID.  Outputs per ID in OUT/<id>/: pattern.npz, metrics.json, render.jpg, input.jpg.
-usage: gallery_runs.py IDS.json UHRSD_TEST OUT K N"""
+usage: gallery_runs.py IDS.json UHRSD_TEST OUT K N   (at most 4 images per call; exit code 3 while more remain)"""
 import json
 import os
 import sys
@@ -39,10 +39,11 @@ features.features = gpu_locked(features.features)
 ids, uhrsd, out, k, n = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 cfg = Config()
 lookup = RD.lookup()
-for i in ids[k::n]:
+todo = [i for i in ids[k::n] if not os.path.exists(os.path.join(out, i, "render.jpg"))]
+if not todo:
+	sys.exit(0)
+for i in todo[:4]:                        # then exit: the feature step leaks host memory, so the caller restarts us
 	d = os.path.join(out, i)
-	if os.path.exists(os.path.join(d, "render.jpg")):
-		continue
 	t0 = time.time()
 	img, mask = f"{uhrsd}/images/{i}.jpg", f"{uhrsd}/masks/{i}.png"
 	r = run(img, mask, cfg, d)
@@ -62,3 +63,4 @@ for i in ids[k::n]:
 	rgb = np.clip(np.where(im <= 0.0031308, 12.92 * im, 1.055 * np.power(np.maximum(im, 0), 1 / 2.4) - 0.055), 0, 1)
 	Image.fromarray((rgb * 255 + 0.5).astype(np.uint8)).save(os.path.join(d, "render.jpg"), quality=90)
 	print(i, f"{time.time() - t0:.0f} s", m["machine_min"], "min", flush=True)
+sys.exit(3 if len(todo) > 4 else 0)

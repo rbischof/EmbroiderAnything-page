@@ -4,11 +4,19 @@
   "title": "Rooster"
  },
  {
+  "name": "monarch",
+  "title": "Monarch"
+ },
+ {
   "name": "mouse",
   "title": "Mouse"
  },
  {
   "name": "dog",
   "title": "Dog"
+ },
+ {
+  "name": "balloons",
+  "title": "Balloons"
  }
 ]

@@ -281,6 +281,7 @@ async function setExample(ex) {
   for (const b of $$("#examples button")) b.setAttribute("aria-pressed", String(b.dataset.ex === ex));
   for (const f of listeners) f();
 }
+for (const a of $$("a[data-ex]")) a.addEventListener("click", (e) => { e.preventDefault(); setExample(a.dataset.ex); });
 fetch(`${DATA}/examples.json`).then((r) => r.json()).then((list) => {
   for (const e of list) {
     const b = document.createElement("button");

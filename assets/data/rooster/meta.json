@@ -11,38 +11,48 @@
   },
   {
    "stage": "graph merge",
-   "segments": 420,
+   "segments": 620,
    "file": "seg_01.jpg"
   },
   {
    "stage": "graph merge",
-   "segments": 302,
+   "segments": 491,
    "file": "seg_02.jpg"
   },
   {
    "stage": "graph merge",
-   "segments": 204,
+   "segments": 400,
    "file": "seg_03.jpg"
   },
   {
    "stage": "graph merge",
-   "segments": 162,
+   "segments": 275,
    "file": "seg_04.jpg"
   },
   {
-   "stage": "blend merge",
-   "segments": 161,
+   "stage": "graph merge",
+   "segments": 232,
    "file": "seg_05.jpg"
   },
   {
-   "stage": "blend merge",
-   "segments": 150,
+   "stage": "graph merge",
+   "segments": 162,
    "file": "seg_06.jpg"
   },
   {
    "stage": "blend merge",
-   "segments": 115,
+   "segments": 161,
    "file": "seg_07.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 150,
+   "file": "seg_08.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 115,
+   "file": "seg_09.jpg"
   }
  ],
  "owned_band_px": 14906,

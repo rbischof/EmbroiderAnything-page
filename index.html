@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmbroiderAnything</title>
+<meta name="description" content="EmbroiderAnything turns any image into an embroidery pattern that a home embroidery machine can sew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<button class="theme-toggle" id="theme" aria-label="Switch between light and dark">◐</button>
+
+<header class="title wrap">
+  <h1>EmbroiderAnything</h1>
+  <p class="subtitle">Machine-Ready Embroidery Patterns from Images in the Wild</p>
+  <p class="authors">Anonymous authors</p>
+  <nav class="links">
+    <a href="#" aria-disabled="true">Paper (soon)</a>
+    <a href="#" aria-disabled="true">Supplement (soon)</a>
+    <a href="#" aria-disabled="true">Code (soon)</a>
+    <a href="#gallery">Gallery</a>
+  </nav>
+</header>
+
+<div class="hero" id="hero">
+  <figure><video src="assets/video/pomegranate.mp4" poster="assets/video/pomegranate_poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption data-cap="pomegranate"></figcaption></figure>
+  <figure><video src="assets/video/cappuccino.mp4" poster="assets/video/cappuccino_poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption data-cap="cappuccino"></figcaption></figure>
+  <figure><video src="assets/video/lighthouse.mp4" poster="assets/video/lighthouse_poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption data-cap="lighthouse"></figcaption></figure>
+  <figure><video src="assets/video/frogs.mp4" poster="assets/video/frogs_poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption data-cap="frogs"></figcaption></figure>
+</div>
+<p class="hero-note">Each pattern sewn in the machine's order; the ring marks the needle. At the end, the photograph of the real stitch-out.</p>
+
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <p>To sew an embroidery, a machine needs a stitch file, the list of needle positions, color changes, and thread cuts that it follows. Despite recent progress, turning an image into such a file, called digitizing, still requires drawing the stitch directions and segmenting the image into color regions by hand. We introduce EmbroiderAnything, which automatically generates embroidery patterns from images by deriving stitch directions and color regions from a combination of dense DINOv3 and color features. Guided by the premise that neither stitches nor segment boundaries should cross a salient edge, we compute the structure tensor of the DINOv3 features, whose magnitude induces a topography with ridges along salient edges. The iso-lines of this topography define the stitch directions, and a watershed seeded at the topography's local minima produces the segmentation. With a single parameter configuration selected in a user study, our method generates complete patterns for all 988 test images of the UHRSD dataset. Computing the segmentations and direction fields with standard baselines, including Segment Anything masks, raises LPIPS by 31 to 54%, and replacing the DINOv3 features with CIELAB colors raises it by 4%. Finally, we demonstrate physical feasibility by fabricating seven patterns of diverse subjects on a home embroidery machine.</p>
+</section>
+
+<section class="wrap" id="method">
+  <h2>How it works</h2>
+  <p class="lead">Every step below runs on the image you pick. Drag the sliders and switch the views to see what each stage computes.</p>
+  <div class="examples" id="examples"><span class="label">Example:</span></div>
+
+  <div class="step" id="s-features">
+    <div class="text">
+      <div class="step-num">Step 1</div>
+      <h3>Salient edges from DINOv3 features</h3>
+      <p>DINOv3 computes a feature vector for every patch of the image, and AnyUp upsamples them to every cell of the pattern. Where these features change, a viewer perceives distinct objects or parts. The change is measured by the structure tensor of the features, and its magnitude is the edge strength.</p>
+    </div>
+    <div class="panel">
+      <div class="view"><img id="feat-img" alt="input, features, or edge strength"></div>
+      <div class="controls">
+        <div class="seg" data-target="feat-img">
+          <button aria-pressed="true" data-file="photo.jpg">image</button>
+          <button aria-pressed="false" data-file="features.jpg">DINOv3 features</button>
+          <button aria-pressed="false" data-file="strength.jpg">edge strength</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="s-topo">
+    <div class="text">
+      <div class="step-num">Step 2</div>
+      <h3>A topography with ridges along salient edges</h3>
+      <p>Read as heights, the edge strength forms a landscape of flat basins separated by sharp ridges. A watershed floods it from every local minimum: raise the water level to see the basins fill until they meet at the ridges. Each basin becomes an atomic segment.</p>
+      <p class="readout" id="flood-readout"></p>
+    </div>
+    <div class="panel">
+      <div class="view"><canvas id="flood"></canvas></div>
+      <div class="controls">
+        <button class="play" id="flood-play">▶ flood</button>
+        <input type="range" id="flood-level" min="0" max="1000" value="350" aria-label="water level">
+      </div>
+      <div class="controls"><span class="readout">3D view (drag to rotate):</span>
+        <div class="seg" id="topo-tex">
+          <button aria-pressed="true" data-tex="photo.jpg">image</button>
+          <button aria-pressed="false" data-tex="features.jpg">features</button>
+        </div>
+      </div>
+      <div id="topo3d"></div>
+    </div>
+  </div>
+
+  <div class="step" id="s-seg">
+    <div class="text">
+      <div class="step-num">Step 3</div>
+      <h3>Segmentation: graph merge and blend merge</h3>
+      <p>The atomic segments are merged on their adjacency graph. A boundary weighs its edge strength times the difference between the features on its two sides, so an edge whose sides look alike, like a single hair, dissolves. The Felzenszwalb criterion merges across weak boundaries until K segments remain. The blend merge then joins neighbors that one pair of interleaved threads can reproduce.</p>
+      <p class="readout" id="seg-readout"></p>
+    </div>
+    <div class="panel">
+      <div class="view"><img id="seg-img" alt="segmentation stage"></div>
+      <div class="controls"><input type="range" id="seg-level" min="0" max="1" value="0" aria-label="merge stage"></div>
+    </div>
+  </div>
+
+  <div class="step" id="s-threads">
+    <div class="text">
+      <div class="step-num">Step 4</div>
+      <h3>Two threads per segment</h3>
+      <p>Each segment is sewn with two threads, the two ends of the principal axis of its colors. A carpet of the thread that covers more lies under a top layer of the other, whose density reproduces the colors in between. Drag to compare the carpet alone with the finished pattern.</p>
+    </div>
+    <div class="panel"><div class="compare" id="cmp-threads" data-left="render_carpet.jpg" data-right="render.jpg" data-ltag="carpet" data-rtag="carpet + top layer"></div></div>
+  </div>
+
+  <div class="step" id="s-dir">
+    <div class="text">
+      <div class="step-num">Step 5</div>
+      <h3>Stitch directions</h3>
+      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. Where the features are flat but the image is not, such as wood grain, a luminance term votes too. Plain surfaces take the direction of the structured area around them, weighted by a confidence. Switch the variants to see what each part contributes.</p>
+    </div>
+    <div class="panel">
+      <div class="view overlay"><img id="dir-base" alt="image"><img class="top" id="dir-lic" alt="direction field"></div>
+      <div class="controls">
+        <div class="seg" id="dir-var">
+          <button aria-pressed="true" data-file="lic_ours.jpg">ours</button>
+          <button aria-pressed="false" data-file="lic_no_luminance.jpg">no luminance term</button>
+          <button aria-pressed="false" data-file="lic_no_propagation.jpg">no propagation</button>
+          <button aria-pressed="false" data-file="confidence.jpg">confidence</button>
+        </div>
+      </div>
+      <div class="controls"><span class="readout">image</span><input type="range" id="dir-mix" min="0" max="100" value="70" aria-label="field opacity"><span class="readout">field</span></div>
+    </div>
+  </div>
+
+  <div class="step" id="s-own">
+    <div class="text">
+      <div class="step-num">Step 6</div>
+      <h3>Border ownership</h3>
+      <p>An edge where another part occludes a segment does not belong to that segment's structure, so its stitches should run straight into the edge instead of bending along it. Depth Anything V2 decides which side is closer, and the farther segment ignores the edge in a band along it.</p>
+    </div>
+    <div class="panel">
+      <div class="view"><img id="own-img" alt="depth or owned boundaries"></div>
+      <div class="controls">
+        <div class="seg" data-target="own-img">
+          <button aria-pressed="true" data-file="ownership.jpg">owned bands</button>
+          <button aria-pressed="false" data-file="depth.jpg">relative depth</button>
+          <button aria-pressed="false" data-file="lic_no_ownership.jpg">field without</button>
+          <button aria-pressed="false" data-file="lic_ours.jpg">field with</button>
+        </div>
+      </div>
+      <div class="compare" id="cmp-own" style="margin-top:10px" data-left="render_noownership.jpg" data-right="render.jpg" data-ltag="without ownership" data-rtag="with ownership"></div>
+    </div>
+  </div>
+
+  <div class="step" id="s-ridge">
+    <div class="text">
+      <div class="step-num">Step 7</div>
+      <h3>Ridge threads</h3>
+      <p>A whisker is narrower than one thread, and the watershed places it on a segment boundary, where the fill would sew it in pieces or not at all. Ridges of the edge strength that stand out from their neighborhood get a thread of their own along their centerline. Click to zoom.</p>
+    </div>
+    <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads"></div></div>
+  </div>
+
+  <div class="step" id="s-chain">
+    <div class="text">
+      <div class="step-num">Step 8</div>
+      <h3>From rows to machine routes</h3>
+      <p>The rows are traced as evenly spaced streamlines, one layer at a time. Each thread cut costs about 12 s on the machine, so the strokes of each thread are chained by short hops along the stitch direction, short strokes that nothing visible depends on are pruned, and every thread is routed by sewing some stretches twice instead of cutting.</p>
+      <p class="readout" id="chain-readout"></p>
+    </div>
+    <div class="panel">
+      <div class="view"><canvas id="chain"></canvas></div>
+      <div class="controls">
+        <div class="seg" id="chain-stage">
+          <button aria-pressed="true" data-stage="rows">traced rows</button>
+          <button aria-pressed="false" data-stage="chained">chained</button>
+          <button aria-pressed="false" data-stage="pruned">pruned</button>
+          <button aria-pressed="false" data-stage="routed">routed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="s-budget">
+    <div class="text">
+      <div class="step-num">Step 9</div>
+      <h3>A machine-time budget</h3>
+      <p>Longer hops, a coarser blend merge, and fewer segments trade detail for machine time.</p>
+      <p class="readout" id="budget-readout"></p>
+    </div>
+    <div class="panel">
+      <div class="view"><img id="budget-img" alt="pattern at a machine-time budget"></div>
+      <div class="controls"><input type="range" id="budget" min="0" max="2" value="0" aria-label="budget"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="fabrication">
+  <h2>Sewn on a home embroidery machine</h2>
+  <p class="lead">The stitch files run unchanged on a BERNINA B 770 QE PRO with Mettler Poly Sheen threads. Drag to compare each rendering with the photograph of the stitch-out.</p>
+  <div class="fab" id="fab"></div>
+</section>
+
+<section class="wrap" id="gallery">
+  <h2>Gallery</h2>
+  <p class="lead">Patterns for images of the UHRSD test set, all with the same parameters. Hover to see the input, click for details.</p>
+  <div class="seg gallery-tabs" id="gallery-tabs">
+    <button aria-pressed="true" data-set="all">all</button>
+    <button aria-pressed="false" data-set="test">held-out test images</button>
+    <button aria-pressed="false" data-set="ranked">top of a pairwise ranking</button>
+  </div>
+  <div class="gallery" id="gallery-grid"></div>
+</section>
+
+<section class="wrap" id="cite">
+  <h2>Citation</h2>
+  <pre class="bib">The BibTeX entry will appear here.</pre>
+</section>
+
+<footer class="wrap">Input images from the UHRSD dataset. Mettler and Poly Sheen are trademarks of their owner; this project is not affiliated with them.</footer>
+
+<dialog class="lightbox" id="lightbox">
+  <div class="lb">
+    <div class="lb-grid"><img id="lb-in" alt="input image"><img id="lb-out" alt="pattern"></div>
+    <div class="lb-meta"><span id="lb-text"></span><button id="lb-close">close</button></div>
+  </div>
+</dialog>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

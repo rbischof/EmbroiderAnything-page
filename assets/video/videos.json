@@ -1,0 +1,30 @@
+{
+ "pomegranate": {
+  "title": "Pomegranate",
+  "minutes": 166.5,
+  "threads": 43,
+  "stitches": 26514,
+  "cuts": 667
+ },
+ "cappuccino": {
+  "title": "Cappuccino",
+  "minutes": 144.9,
+  "threads": 28,
+  "stitches": 21207,
+  "cuts": 592
+ },
+ "lighthouse": {
+  "title": "Lighthouse",
+  "minutes": 67.2,
+  "threads": 38,
+  "stitches": 7007,
+  "cuts": 292
+ },
+ "frogs": {
+  "title": "Frogs",
+  "minutes": 86.0,
+  "threads": 37,
+  "stitches": 11708,
+  "cuts": 357
+ }
+}

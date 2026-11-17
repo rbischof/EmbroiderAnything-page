@@ -1,0 +1,80 @@
+{
+ "id": "0381",
+ "name": "bananas",
+ "width": 1301,
+ "height": 750,
+ "levels": [
+  {
+   "stage": "watershed",
+   "segments": 2066,
+   "file": "seg_00.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 496,
+   "file": "seg_01.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 376,
+   "file": "seg_02.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 315,
+   "file": "seg_03.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 262,
+   "file": "seg_04.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 222,
+   "file": "seg_05.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 162,
+   "file": "seg_06.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 161,
+   "file": "seg_07.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 141,
+   "file": "seg_08.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 95,
+   "file": "seg_09.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 41,
+   "file": "seg_10.jpg"
+  }
+ ],
+ "owned_band_px": 14546,
+ "design_mm": [
+  1.1867847526223687,
+  1.0244726398542414,
+  98.05655337250855,
+  55.90546151583624
+ ],
+ "ridge_threads": 19,
+ "metrics": {
+  "machine_min": 31.4,
+  "stitches": 11028,
+  "cuts": 88,
+  "coverage": 0.9942912464703509,
+  "lpips": 0.032464176416397095,
+  "delta_e": 5.822279930114746,
+  "threads": 97
+ }
+}

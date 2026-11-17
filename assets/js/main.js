@@ -50,39 +50,43 @@ function segButtons(group, onPick) {
 }
 
 // ---- comparison sliders (click to zoom where data-zoom is set)
+const ZOOM = 2.6;                                                   // as .compare.zoomed in the CSS
 function compare(el) {
   el.innerHTML = `<img class="left" alt=""><img class="right" alt=""><div class="handle"></div>
     <span class="tag l">${el.dataset.ltag}</span><span class="tag r">${el.dataset.rtag}</span>`;
   el.tabIndex = 0;
   const right = $(".right", el), handle = $(".handle", el);
-  let x = 50, down = null;
-  const set = (v) => { x = Math.min(100, Math.max(0, v)); right.style.clipPath = `inset(0 0 0 ${x}%)`; handle.style.left = `${x}%`; };
+  let x = 50, down = null, org = null;                              // org: the zoom's transform origin, as fractions
+  const set = (v) => {
+    x = Math.min(100, Math.max(0, v));
+    const c = org ? org[0] + (x / 100 - org[0]) / ZOOM : x / 100;   // the clip applies before the zoom
+    right.style.clipPath = `inset(0 0 0 ${100 * c}%)`; handle.style.left = `${x}%`;
+  };
+  const zoom = (o) => {
+    org = o; el.classList.toggle("zoomed", !!o);
+    if (o) for (const im of $$("img", el)) im.style.transformOrigin = `${100 * o[0]}% ${100 * o[1]}%`;
+    set(x);
+  };
   const pos = (e) => { const r = el.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
-  el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); if (!el.classList.contains("zoomed")) set(pos(e)); });
-  el.addEventListener("pointermove", (e) => { if (down && !el.classList.contains("zoomed")) set(pos(e)); });
+  el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); set(pos(e)); });
+  el.addEventListener("pointermove", (e) => { if (down) set(pos(e)); });
   el.addEventListener("pointerup", (e) => {
     const still = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4;
     down = null;
     if (still && el.dataset.zoom !== undefined) {
       const r = el.getBoundingClientRect();
-      const ox = ((e.clientX - r.left) / r.width) * 100, oy = ((e.clientY - r.top) / r.height) * 100;
-      for (const im of $$("img", el)) im.style.transformOrigin = `${ox}% ${oy}%`;
-      el.classList.toggle("zoomed");
+      zoom(org ? null : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]);
     }
   });
   el.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") set(x - 4); if (e.key === "ArrowRight") set(x + 4); });
   set(50);
   // `at` (optional): [x, y] as fractions of the image; the view opens zoomed in and centered there
   return (left, rightSrc, at) => {
-    el.classList.remove("zoomed"); $(".left", el).src = left; right.src = rightSrc;
-    if (at) {
-      const o = (f) => Math.min(1, Math.max(0, (f - 1 / (2 * ZOOM)) / (1 - 1 / ZOOM)));   // origin that centers f
-      for (const im of $$("img", el)) im.style.transformOrigin = `${100 * o(at[0])}% ${100 * o(at[1])}%`;
-      el.classList.add("zoomed");
-    }
+    $(".left", el).src = left; right.src = rightSrc;
+    const o = (f) => Math.min(1, Math.max(0, (f - 1 / (2 * ZOOM)) / (1 - 1 / ZOOM)));   // origin that centers f
+    zoom(at ? [o(at[0]), o(at[1])] : null);
   };
 }
-const ZOOM = 2.6;                                                   // as .compare.zoomed in the CSS
 const focusCache = {};
 const focusOf = async (ex) => (focusCache[ex] ??= await fetch(file(ex, "focus.json")).then((r) => (r.ok ? r.json() : {})));
 
@@ -285,6 +289,7 @@ async function chainDraw() {
     g.stroke();
   }
   $("#chain-readout").innerHTML = `<b>${st.count}</b> strokes · <b>${st.cuts}</b> thread cuts · <b>${hm(st.machine_min)}</b> of machine time`;
+  $("#chain-note").textContent = $(`#chain-stage button[data-stage="${chain.stage}"]`).dataset.note;
 }
 segButtons($("#chain-stage"), (b) => { chain.stage = b.dataset.stage; chainDraw(); });
 onStep("s-chain", chainLoad);

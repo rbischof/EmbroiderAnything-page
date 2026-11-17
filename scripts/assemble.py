@@ -13,8 +13,8 @@ from seeds import write_seeds
 
 B = sys.argv[1]
 PAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXAMPLES = [("rooster", "Rooster"), ("monarch", "Monarch"), ("mouse", "Mouse"), ("dog", "Dog"), ("balloons", "Balloons"),
-            ("ladder", "Ladder"), ("bunny", "Bunny")]
+EXAMPLES = [("rooster", "Rooster"), ("monarch", "Monarch"), ("mouse", "Mouse"), ("dog", "Dog"), ("fish", "Batfish"),
+            ("bananas", "Bananas")]
 
 # method examples
 data = os.path.join(PAGE, "assets", "data")

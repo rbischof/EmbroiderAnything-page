@@ -109,11 +109,11 @@
     <div class="panel"><div class="compare" id="cmp-threads" data-left="render_carpet.jpg" data-right="render.jpg" data-ltag="carpet" data-rtag="carpet + top layer"></div></div>
   </div>
 
-  <div class="step" id="s-dir" data-examples="balloons">
+  <div class="step" id="s-dir" data-examples="fish,bananas">
     <div class="text">
       <div class="step-num">Step 5</div>
       <h3>Stitch directions</h3>
-      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. A plain surface, like a balloon, has no direction of its own: there, each cell takes the direction of the structured area around it, weighted by a confidence, so the stitches follow the rim instead of the noise. Where the features are flat but the image is not, such as wood grain, a luminance term also lets the image's own lines guide the stitches.</p>
+      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. A plain surface, like the body of a fish or the peel of a banana, has no direction of its own: there, each cell takes the direction of the structured area around it, weighted by a confidence, so the stitches follow the shape instead of the noise. Where the features are flat but the image is not, such as wood grain, a luminance term also lets the image's own lines guide the stitches.</p>
     </div>
     <div class="panel">
       <div class="compare" id="cmp-dir-field" data-left="lic_no_propagation.jpg" data-right="lic_ours.jpg" data-ltag="without propagation" data-rtag="ours"></div>
@@ -122,7 +122,7 @@
     </div>
   </div>
 
-  <div class="step" id="s-own" data-examples="dog,balloons">
+  <div class="step" id="s-own" data-examples="dog">
     <div class="text">
       <div class="step-num">Step 6</div>
       <h3>Border ownership</h3>
@@ -162,12 +162,13 @@
       <div class="view"><canvas id="chain"></canvas></div>
       <div class="controls">
         <div class="seg" id="chain-stage">
-          <button aria-pressed="true" data-stage="rows">traced rows</button>
-          <button aria-pressed="false" data-stage="chained">chained</button>
-          <button aria-pressed="false" data-stage="pruned">pruned</button>
-          <button aria-pressed="false" data-stage="routed">routed</button>
+          <button aria-pressed="true" data-stage="rows" data-note="The rows as traced: evenly spaced lines along the stitch direction, one layer at a time. Every row is a separate stroke and ends in a thread cut.">1 · traced rows</button>
+          <button aria-pressed="false" data-stage="chained" data-note="Rows of the same thread are joined: the needle hops from the end of one row to the start of another. A hop must stay on the object and be short or run along the stitches, so the connecting thread blends in.">2 · chained</button>
+          <button aria-pressed="false" data-stage="pruned" data-note="Short strokes that nothing visible depends on are removed: on the top layer if the local tone barely changes, on the carpet if almost no fabric shows through.">3 · pruned</button>
+          <button aria-pressed="false" data-stage="routed" data-note="The remaining pieces of each thread are joined into a few routes by sewing some stretches twice, into the same needle holes, instead of cutting.">4 · routed</button>
         </div>
       </div>
+      <p class="readout" id="chain-note" style="margin:8px 0 0"></p>
     </div>
   </div>
 

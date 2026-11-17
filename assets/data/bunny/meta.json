@@ -1,0 +1,80 @@
+{
+ "id": "0357",
+ "name": "bunny",
+ "width": 1301,
+ "height": 1159,
+ "levels": [
+  {
+   "stage": "watershed",
+   "segments": 3999,
+   "file": "seg_00.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 964,
+   "file": "seg_01.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 794,
+   "file": "seg_02.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 660,
+   "file": "seg_03.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 498,
+   "file": "seg_04.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 363,
+   "file": "seg_05.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 308,
+   "file": "seg_06.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 216,
+   "file": "seg_07.jpg"
+  },
+  {
+   "stage": "graph merge",
+   "segments": 162,
+   "file": "seg_08.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 158,
+   "file": "seg_09.jpg"
+  },
+  {
+   "stage": "blend merge",
+   "segments": 144,
+   "file": "seg_10.jpg"
+  }
+ ],
+ "owned_band_px": 163239,
+ "design_mm": [
+  0.9325463273945349,
+  -3.599014490366482,
+  98.10593756728956,
+  89.5930498982491
+ ],
+ "ridge_threads": 197,
+ "metrics": {
+  "machine_min": 97.1,
+  "stitches": 24253,
+  "cuts": 334,
+  "coverage": 0.9838440877006683,
+  "lpips": 0.06020580232143402,
+  "delta_e": 3.6342406272888184,
+  "threads": 463
+ }
+}

@@ -64,6 +64,13 @@ header.title .subtitle { font-size: clamp(1.05rem, 2.4vw, 1.4rem); color: var(--
 .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 32px; align-items: start; margin-top: 40px; }
 .step .text { position: sticky; top: 24px; }
 @media (max-width: 860px) { .step { grid-template-columns: 1fr; } .step .text { position: static; } }
+.step.wide { grid-template-columns: 1fr; gap: 16px; }
+.step.wide .text { position: static; max-width: 820px; }
+.triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
+.triptych figure { margin: 0; }
+.triptych img { width: 100%; border-radius: 6px; background: #fff; }
+.triptych figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 4px; }
+@media (max-width: 560px) { .triptych { grid-template-columns: 1fr; } }
 .step-num { color: var(--accent); font-weight: 650; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
 .view { position: relative; overflow: hidden; border-radius: 6px; background: #fff; }

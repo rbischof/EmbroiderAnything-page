@@ -41,17 +41,17 @@
   },
   {
    "stage": "graph merge",
-   "segments": 161,
+   "segments": 162,
    "file": "seg_07.jpg"
   },
   {
    "stage": "blend merge",
-   "segments": 149,
+   "segments": 150,
    "file": "seg_08.jpg"
   },
   {
    "stage": "blend merge",
-   "segments": 93,
+   "segments": 95,
    "file": "seg_09.jpg"
   },
   {
@@ -61,25 +61,25 @@
   },
   {
    "stage": "blend merge",
-   "segments": 43,
+   "segments": 41,
    "file": "seg_11.jpg"
   }
  ],
- "owned_band_px": 23482,
+ "owned_band_px": 22788,
  "design_mm": [
-  1.0767907493458462,
-  0.8610186897751135,
-  98.11902359161539,
-  61.58526680041288
+  0.9459024124334245,
+  1.0093102220124397,
+  98.10542387171114,
+  61.58946315954507
  ],
- "ridge_threads": 9,
+ "ridge_threads": 11,
  "metrics": {
-  "machine_min": 51.3,
-  "stitches": 16712,
-  "cuts": 152,
-  "coverage": 0.9944635893039891,
-  "lpips": 0.10785571485757828,
-  "delta_e": 5.9068284034729,
+  "machine_min": 44.6,
+  "stitches": 17145,
+  "cuts": 116,
+  "coverage": 0.9941988592541489,
+  "lpips": 0.10740615427494049,
+  "delta_e": 5.682487487792969,
   "threads": 73
  }
 }

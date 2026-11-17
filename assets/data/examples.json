@@ -18,5 +18,13 @@
  {
   "name": "balloons",
   "title": "Balloons"
+ },
+ {
+  "name": "ladder",
+  "title": "Ladder"
+ },
+ {
+  "name": "bunny",
+  "title": "Bunny"
  }
 ]

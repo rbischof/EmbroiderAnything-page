@@ -7,10 +7,14 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from focus import focus
+from seeds import write_seeds
+
 B = sys.argv[1]
 PAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = [("rooster", "Rooster"), ("monarch", "Monarch"), ("mouse", "Mouse"), ("dog", "Dog"), ("balloons", "Balloons"),
-            ("knit", "Knit"), ("ladder", "Ladder"), ("bunny", "Bunny")]
+            ("ladder", "Ladder"), ("bunny", "Bunny")]
 
 # method examples
 data = os.path.join(PAGE, "assets", "data")
@@ -25,6 +29,8 @@ for name, title in EXAMPLES:
 			shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))
 	im = Image.open(os.path.join(src, "render.jpg")).convert("RGB")
 	s = min(im.size); im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2)).resize((128, 128), Image.LANCZOS).save(os.path.join(dst, "thumb.jpg"), quality=85)
+	write_seeds(dst)
+	focus(dst)
 	listed.append(dict(name=name, title=title))
 json.dump(listed, open(os.path.join(data, "examples.json"), "w"), indent=1)
 

@@ -46,37 +46,34 @@
 
 <section class="wrap" id="method">
   <h2>How it works</h2>
-  <p class="lead">Each step runs on an image where its effect is easy to see; the thumbnails switch to other examples. Drag the sliders and switch the views to see what each stage computes.</p>
+  <p class="lead">Steps 1 to 4 follow one image; the later steps use images where their effect is easy to see. The thumbnails switch to other examples. Drag the sliders and switch the views to see what each stage computes.</p>
 
-  <div class="step" id="s-features" data-examples="rooster,dog,monarch">
+  <div class="step wide" id="s-features" data-examples="rooster,monarch" data-group="front">
     <div class="text">
       <div class="step-num">Step 1</div>
       <h3>Salient edges from DINOv3 features</h3>
       <p>DINOv3 computes a feature vector for every patch of the image, and AnyUp upsamples them to every cell of the pattern. Where these features change, a viewer perceives distinct objects or parts. The change is measured by the structure tensor of the features, and its magnitude is the edge strength.</p>
     </div>
     <div class="panel">
-      <div class="view"><img id="feat-img" alt="input, features, or edge strength"></div>
-      <div class="controls">
-        <div class="seg" data-target="feat-img">
-          <button aria-pressed="true" data-file="photo.jpg">image</button>
-          <button aria-pressed="false" data-file="features.jpg">DINOv3 features</button>
-          <button aria-pressed="false" data-file="strength.jpg">edge strength</button>
-        </div>
+      <div class="triptych">
+        <figure><img data-file="photo.jpg" alt="input image"><figcaption>image</figcaption></figure>
+        <figure><img data-file="features.jpg" alt="DINOv3 features"><figcaption>DINOv3 features (first three principal components as RGB)</figcaption></figure>
+        <figure><img data-file="strength.jpg" alt="edge strength"><figcaption>edge strength (dark: strong)</figcaption></figure>
       </div>
     </div>
   </div>
 
-  <div class="step" id="s-topo" data-examples="monarch,rooster">
+  <div class="step" id="s-topo" data-examples="rooster,monarch" data-group="front">
     <div class="text">
       <div class="step-num">Step 2</div>
       <h3>A topography with ridges along salient edges</h3>
-      <p>Read as heights, the edge strength forms a landscape of flat basins separated by sharp ridges. A watershed floods it from every local minimum: raise the water level to see the basins fill until they meet at the ridges. Each basin becomes an atomic segment.</p>
+      <p>Read as heights, the edge strength forms a landscape of flat basins separated by sharp ridges. A watershed places a seed at every local minimum (red) and floods the landscape from them: the basins fill until they meet at the ridges, and each basin becomes an atomic segment. Drag the 3D view to look at the landscape from the side.</p>
       <p class="readout" id="flood-readout"></p>
     </div>
     <div class="panel">
       <div class="view"><canvas id="flood"></canvas></div>
       <div class="controls">
-        <button class="play" id="flood-play">▶ flood</button>
+        <button class="play" id="flood-play">❚❚ pause</button>
         <input type="range" id="flood-level" min="0" max="1000" value="350" aria-label="water level">
       </div>
       <div class="controls"><span class="readout">3D view (drag to rotate):</span>
@@ -90,11 +87,11 @@
     </div>
   </div>
 
-  <div class="step" id="s-seg" data-examples="balloons,rooster,monarch">
+  <div class="step" id="s-seg" data-examples="rooster,monarch" data-group="front">
     <div class="text">
       <div class="step-num">Step 3</div>
       <h3>Segmentation: graph merge and blend merge</h3>
-      <p>The atomic segments are merged on their adjacency graph. A boundary weighs its edge strength times the difference between the features on its two sides, so an edge whose sides look alike, like a single hair, dissolves. The Felzenszwalb criterion merges across weak boundaries until K segments remain. The blend merge then joins neighbors that one pair of interleaved threads can reproduce: the shading of each balloon becomes a single segment.</p>
+      <p>The atomic segments are merged on their adjacency graph. A boundary weighs its edge strength times the difference between the features on its two sides, so an edge whose sides look alike, like a single hair, dissolves. The Felzenszwalb criterion merges across weak boundaries until K segments remain. The blend merge then joins neighbors that one pair of interleaved threads can reproduce, so a smooth color gradient becomes a single segment.</p>
       <p class="readout" id="seg-readout"></p>
     </div>
     <div class="panel">
@@ -103,7 +100,7 @@
     </div>
   </div>
 
-  <div class="step" id="s-threads" data-examples="balloons,rooster">
+  <div class="step" id="s-threads" data-examples="rooster,monarch" data-group="front">
     <div class="text">
       <div class="step-num">Step 4</div>
       <h3>Two threads per segment</h3>
@@ -112,23 +109,16 @@
     <div class="panel"><div class="compare" id="cmp-threads" data-left="render_carpet.jpg" data-right="render.jpg" data-ltag="carpet" data-rtag="carpet + top layer"></div></div>
   </div>
 
-  <div class="step" id="s-dir" data-examples="balloons,knit,ladder,bunny">
+  <div class="step" id="s-dir" data-examples="balloons">
     <div class="text">
       <div class="step-num">Step 5</div>
       <h3>Stitch directions</h3>
-      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. Two additions make this work on real images. Plain surfaces, like a balloon, carry no direction of their own and take the direction of the structured area around them, so the stitches follow the rim. Where the features are flat but the image is not, like knit rows or wood grain, a luminance term lets the image's own lines guide the stitches.</p>
-      <p class="readout" id="dir-readout"></p>
+      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. A plain surface, like a balloon, has no direction of its own: there, each cell takes the direction of the structured area around it, weighted by a confidence, so the stitches follow the rim instead of the noise. Where the features are flat but the image is not, such as wood grain, a luminance term also lets the image's own lines guide the stitches.</p>
     </div>
     <div class="panel">
-      <div class="controls" style="margin-top:0">
-        <div class="seg" id="dir-abl">
-          <button aria-pressed="true" data-abl="nopropagation">without propagation</button>
-          <button aria-pressed="false" data-abl="noluminance">without the luminance term</button>
-        </div>
-      </div>
-      <div class="compare" id="cmp-dir-field" style="margin-top:10px" data-ltag="without" data-rtag="ours"></div>
-      <div class="compare" id="cmp-dir-stitch" style="margin-top:10px" data-ltag="without" data-rtag="ours" data-zoom></div>
-      <p class="readout" style="margin-top:6px">Top: the direction field as streamlines. Bottom: the stitches. Click to zoom.</p>
+      <div class="compare" id="cmp-dir-field" data-left="lic_no_propagation.jpg" data-right="lic_ours.jpg" data-ltag="without propagation" data-rtag="ours"></div>
+      <div class="compare" id="cmp-dir-stitch" style="margin-top:10px" data-left="render_nopropagation.jpg" data-right="render.jpg" data-ltag="without propagation" data-rtag="ours" data-focus="nopropagation" data-zoom></div>
+      <p class="readout" style="margin-top:6px">Top: the direction field as streamlines. Bottom: the stitches, zoomed in where they differ most; click to see the whole pattern.</p>
     </div>
   </div>
 
@@ -148,7 +138,7 @@
           <button aria-pressed="false" data-file="lic_ours.jpg">field with</button>
         </div>
       </div>
-      <div class="compare" id="cmp-own" style="margin-top:10px" data-left="render_noownership.jpg" data-right="render.jpg" data-ltag="without ownership" data-rtag="with ownership" data-zoom></div>
+      <div class="compare" id="cmp-own" style="margin-top:10px" data-left="render_noownership.jpg" data-right="render.jpg" data-ltag="without ownership" data-rtag="with ownership" data-focus="noownership" data-zoom></div>
     </div>
   </div>
 
@@ -156,9 +146,9 @@
     <div class="text">
       <div class="step-num">Step 7</div>
       <h3>Ridge threads</h3>
-      <p>A whisker is narrower than one thread, and the watershed places it on a segment boundary, where the fill would sew it in pieces or not at all. Ridges of the edge strength that stand out from their neighborhood get a thread of their own along their centerline. Click to zoom.</p>
+      <p>A whisker is narrower than one thread, and the watershed places it on a segment boundary, where the fill would sew it in pieces or not at all. Ridges of the edge strength that stand out from their neighborhood get a thread of their own along their centerline. Click the comparison to see the whole pattern.</p>
     </div>
-    <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads" data-zoom></div></div>
+    <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads" data-focus="noridge" data-zoom></div></div>
   </div>
 
   <div class="step" id="s-chain" data-examples="rooster">

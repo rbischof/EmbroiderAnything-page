@@ -2,25 +2,43 @@
  {
   "name": "pomegranate",
   "title": "Pomegranate",
-  "minutes": 166.5,
-  "threads": 43
+  "minutes": 170.3,
+  "threads": 41
  },
  {
   "name": "cappuccino",
   "title": "Cappuccino",
-  "minutes": 144.9,
-  "threads": 28
+  "minutes": 98.4,
+  "threads": 41
  },
  {
   "name": "lighthouse",
   "title": "Lighthouse",
-  "minutes": 67.2,
+  "minutes": 64.3,
   "threads": 38
  },
  {
   "name": "frogs",
   "title": "Frogs",
-  "minutes": 86.0,
+  "minutes": 81.2,
   "threads": 37
+ },
+ {
+  "name": "zebra50",
+  "title": "Zebra, 50 mm",
+  "minutes": null,
+  "threads": 8
+ },
+ {
+  "name": "zebra99",
+  "title": "Zebra, 99 mm",
+  "minutes": null,
+  "threads": 12
+ },
+ {
+  "name": "zebra145",
+  "title": "Zebra, 145 mm",
+  "minutes": null,
+  "threads": 10
  }
 ]

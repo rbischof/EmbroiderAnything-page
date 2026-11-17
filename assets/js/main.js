@@ -1,11 +1,11 @@
-// EmbroiderAnything project page: example picker and the interactive method figures.
+// EmbroiderAnything project page: the interactive method figures, the fabrication comparisons, and the gallery.
+// Each method step has its own example image (data-examples on the step, the first one shown by default).
 const DATA = "assets/data";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const state = { ex: null, meta: {} };
-const listeners = [];
-const onExample = (f) => listeners.push(f);
-const url = (file, ex = state.ex) => `${DATA}/${ex}/${file}`;
+const metaCache = {};
+const meta = async (ex) => (metaCache[ex] ??= await (await fetch(`${DATA}/${ex}/meta.json`)).json());
+const file = (ex, f) => `${DATA}/${ex}/${f}`;
 const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")} min` : `${Math.round(min)} min`);
 
 function loadImage(src) {
@@ -24,14 +24,12 @@ $("#theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
 });
 
-// ---- hero videos: play only while visible; no autoplay for reduced motion
+// ---- videos: play only while visible; no autoplay for reduced motion
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-for (const v of $$("#hero video")) {
+for (const v of $$("#hero video, #sizes video")) {
   if (reduceMotion) { v.autoplay = false; v.pause(); v.controls = true; continue; }
   new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
 }
-
-// ---- hero captions
 fetch("assets/video/videos.json").then((r) => r.json()).then((v) => {
   for (const cap of $$("[data-cap]")) {
     const d = v[cap.dataset.cap];
@@ -39,7 +37,7 @@ fetch("assets/video/videos.json").then((r) => r.json()).then((v) => {
   }
 });
 
-// ---- segmented buttons that swap an image
+// ---- segmented buttons
 function segButtons(group, onPick) {
   for (const b of $$("button", group)) {
     b.addEventListener("click", () => {
@@ -49,13 +47,8 @@ function segButtons(group, onPick) {
   }
   return () => $$("button", group).find((b) => b.getAttribute("aria-pressed") === "true");
 }
-for (const group of $$(".seg[data-target]")) {
-  const img = document.getElementById(group.dataset.target);
-  const current = segButtons(group, (b) => (img.src = url(b.dataset.file)));
-  onExample(() => (img.src = url(current().dataset.file)));
-}
 
-// ---- comparison sliders
+// ---- comparison sliders (click to zoom where data-zoom is set)
 function compare(el) {
   el.innerHTML = `<img class="left" alt=""><img class="right" alt=""><div class="handle"></div>
     <span class="tag l">${el.dataset.ltag}</span><span class="tag r">${el.dataset.rtag}</span>`;
@@ -78,18 +71,35 @@ function compare(el) {
   });
   el.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") set(x - 4); if (e.key === "ArrowRight") set(x + 4); });
   set(50);
-  return (left, rightSrc) => { $(".left", el).src = left; right.src = rightSrc; };
+  return (left, rightSrc) => { el.classList.remove("zoomed"); $(".left", el).src = left; right.src = rightSrc; };
 }
-for (const el of $$(".compare[data-left]")) {
-  const setImgs = compare(el);
-  onExample(() => setImgs(url(el.dataset.left), url(el.dataset.right)));
-}
-$("#cmp-ridge").dataset.zoom = "";
 
-// ---- step 2: watershed flooding and the 3D topography
-const flood = { canvas: $("#flood"), h: null, atoms: null, mean: null, n: 0 };
-async function floodLoad() {
-  const [h, a, p] = await Promise.all([loadImage(url("height.png")), loadImage(url("atoms.png")), loadImage(url("photo.jpg"))]);
+// ---- steps: each with its own examples and widgets
+const steps = {};
+function onStep(id, f) { (steps[id] ??= []).push(f); }
+async function setStepExample(stepEl, ex) {
+  await meta(ex);
+  stepEl.dataset.ex = ex;
+  for (const b of $$(".examples button", stepEl)) b.setAttribute("aria-pressed", String(b.dataset.ex === ex));
+  for (const f of steps[stepEl.id] || []) f(ex);
+}
+
+// image-swapping buttons inside a step
+for (const group of $$(".seg[data-target]")) {
+  const img = document.getElementById(group.dataset.target), stepEl = group.closest(".step");
+  const current = segButtons(group, (b) => (img.src = file(stepEl.dataset.ex, b.dataset.file)));
+  onStep(stepEl.id, (ex) => (img.src = file(ex, current().dataset.file)));
+}
+// comparison sliders with fixed files
+for (const el of $$(".step .compare[data-left]")) {
+  const setImgs = compare(el);
+  onStep(el.closest(".step").id, (ex) => setImgs(file(ex, el.dataset.left), file(ex, el.dataset.right)));
+}
+
+// step 2: watershed flooding and the 3D topography
+const flood = { canvas: $("#flood"), h: null };
+async function floodLoad(ex) {
+  const [h, a, p] = await Promise.all([loadImage(file(ex, "height.png")), loadImage(file(ex, "atoms.png")), loadImage(file(ex, "photo.jpg"))]);
   const H = pixels(h), A = pixels(a), Pp = pixels(p);
   const n = H.width * H.height, id = new Int32Array(n);
   let maxId = 0;
@@ -126,7 +136,7 @@ $("#flood-play").addEventListener("click", () => {
   const tick = (t) => { const u = Math.min(1, (t - t0) / 5000); r.value = String(Math.round(1000 * u)); floodDraw(); if (u < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 });
-onExample(floodLoad);
+onStep("s-topo", floodLoad);
 
 let topo = null;
 async function topoInit() {
@@ -151,8 +161,8 @@ async function topoInit() {
 }
 async function topoBuild() {
   if (!topo) return;
-  const { THREE, scene } = topo;
-  const img = await loadImage(url("height.png"));
+  const { THREE, scene } = topo, ex = $("#s-topo").dataset.ex;
+  const img = await loadImage(file(ex, "height.png"));
   const aspect = img.naturalWidth / img.naturalHeight, nx = 300, ny = Math.round(300 / aspect);
   // heights at the mesh resolution: area-averaged by the canvas, then two 3x3 box blurs
   const c = document.createElement("canvas"); c.width = nx; c.height = ny;
@@ -175,7 +185,7 @@ async function topoBuild() {
   const pos = geo.attributes.position;
   for (let k = 0; k < nx * ny; k++) pos.setZ(k, z[k] * 0.25);
   geo.computeVertexNormals();
-  const tex = await new THREE.TextureLoader().loadAsync(url(topo.tex));
+  const tex = await new THREE.TextureLoader().loadAsync(file(ex, topo.tex));
   tex.colorSpace = THREE.SRGBColorSpace;
   if (topo.mesh) { scene.remove(topo.mesh); topo.mesh.geometry.dispose(); topo.mesh.material.dispose(); }
   topo.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
@@ -183,34 +193,45 @@ async function topoBuild() {
 }
 new IntersectionObserver((es, obs) => { if (es.some((e) => e.isIntersecting)) { obs.disconnect(); topoInit(); } }, { rootMargin: "200px" }).observe($("#topo3d"));
 segButtons($("#topo-tex"), (b) => { if (topo) { topo.tex = b.dataset.tex; topoBuild(); } });
-onExample(() => topoBuild());
+onStep("s-topo", () => topoBuild());
 
-// ---- step 3: segmentation stages
-function segShow() {
-  const m = state.meta[state.ex], k = +$("#seg-level").value, lv = m.levels[k];
-  $("#seg-img").src = url(lv.file);
+// step 3: segmentation stages
+async function segShow() {
+  const ex = $("#s-seg").dataset.ex, m = await meta(ex), k = +$("#seg-level").value, lv = m.levels[k];
+  $("#seg-img").src = file(ex, lv.file);
   $("#seg-readout").innerHTML = `${lv.stage}: <b>${lv.segments}</b> ${k === 0 ? "atomic segments" : "segments"}`;
 }
 $("#seg-level").addEventListener("input", segShow);
-onExample(() => {
-  const m = state.meta[state.ex];
+onStep("s-seg", async (ex) => {
+  const m = await meta(ex);
   $("#seg-level").max = String(m.levels.length - 1); $("#seg-level").value = "0";
-  for (const lv of m.levels) loadImage(url(lv.file));
+  for (const lv of m.levels) loadImage(file(ex, lv.file));
   segShow();
 });
 
-// ---- step 5: direction field
-const dirCurrent = segButtons($("#dir-var"), (b) => ($("#dir-lic").src = url(b.dataset.file)));
-$("#dir-mix").addEventListener("input", (e) => ($("#dir-lic").style.opacity = String(e.target.value / 100)));
-$("#dir-lic").style.opacity = "0.9";
-onExample(() => { $("#dir-base").src = url("image.jpg"); $("#dir-lic").src = url(dirCurrent().dataset.file); });
+// step 5: direction field with and without propagation or the luminance term
+const dirField = compare($("#cmp-dir-field")), dirStitch = compare($("#cmp-dir-stitch"));
+const ABL = { nopropagation: ["lic_no_propagation.jpg", "render_nopropagation.jpg", "without propagation"],
+              noluminance: ["lic_no_luminance.jpg", "render_noluminance.jpg", "without the luminance term"] };
+const dirAbl = segButtons($("#dir-abl"), () => dirShow());
+function dirShow() {
+  const ex = $("#s-dir").dataset.ex, [lic, ren, tag] = ABL[dirAbl().dataset.abl];
+  for (const el of $$("#s-dir .compare .tag.l")) el.textContent = tag;
+  dirField(file(ex, lic), file(ex, "lic_ours.jpg"));
+  dirStitch(file(ex, ren), file(ex, "render.jpg"));
+}
+onStep("s-dir", (ex) => {
+  const want = ex === "balloons" ? "nopropagation" : "noluminance";        // the ablation each example shows best
+  for (const b of $$("#dir-abl button")) b.setAttribute("aria-pressed", String(b.dataset.abl === want));
+  dirShow();
+});
 
-// ---- step 8: chaining
+// step 8: chaining
 const chain = { data: null, stage: "rows" };
-async function chainLoad() { chain.data = null; chain.data = await (await fetch(url("strokes.json"))).json(); chainDraw(); }
-function chainDraw() {
-  const m = state.meta[state.ex], c = $("#chain");
+async function chainLoad(ex) { chain.data = null; chain.data = await (await fetch(file(ex, "strokes.json"))).json(); chain.ex = ex; chainDraw(); }
+async function chainDraw() {
   if (!chain.data) return;
+  const m = await meta(chain.ex), c = $("#chain");
   c.width = m.width; c.height = m.height;
   const g = c.getContext("2d");
   g.fillStyle = "#faf8f5"; g.fillRect(0, 0, c.width, c.height);
@@ -224,27 +245,47 @@ function chainDraw() {
   $("#chain-readout").innerHTML = `<b>${st.count}</b> strokes · <b>${st.cuts}</b> thread cuts · <b>${hm(st.machine_min)}</b> of machine time`;
 }
 segButtons($("#chain-stage"), (b) => { chain.stage = b.dataset.stage; chainDraw(); });
-onExample(chainLoad);
+onStep("s-chain", chainLoad);
 
-// ---- step 9: budget (the running example)
-async function budget() {
-  const m = await (await fetch(`${DATA}/rooster/meta.json`)).json();
+// step 9: machine-time budget
+onStep("s-budget", async (ex) => {
+  const m = await meta(ex);
   const show = () => {
     const b = m.budget[+$("#budget").value];
-    $("#budget-img").src = `${DATA}/rooster/${b.file}`;
+    $("#budget-img").src = file(ex, b.file);
     $("#budget-readout").innerHTML = `<b>${hm(b.machine_min)}</b> of machine time · <b>${b.cuts}</b> thread cuts · <b>${b.segments}</b> segments`;
   };
-  $("#budget").addEventListener("input", show);
-  for (const b of m.budget) loadImage(`${DATA}/rooster/${b.file}`);
+  $("#budget").oninput = show;
+  for (const b of m.budget) loadImage(file(ex, b.file));
   show();
-}
-budget();
+});
+
+// example pickers: one per step, shown when the step has more than one example
+fetch(`${DATA}/examples.json`).then((r) => r.json()).then((list) => {
+  const title = Object.fromEntries(list.map((e) => [e.name, e.title]));
+  for (const stepEl of $$(".step[data-examples]")) {
+    const exs = stepEl.dataset.examples.split(",").filter((e) => title[e]);
+    if (exs.length > 1) {
+      const box = document.createElement("div");
+      box.className = "examples"; box.innerHTML = `<span class="label">Example:</span>`;
+      for (const ex of exs) {
+        const b = document.createElement("button");
+        b.dataset.ex = ex; b.title = title[ex]; b.innerHTML = `<img src="${DATA}/${ex}/thumb.jpg" alt="${title[ex]}">`;
+        b.addEventListener("click", () => setStepExample(stepEl, ex));
+        box.appendChild(b);
+      }
+      $(".text", stepEl).appendChild(box);
+    }
+    if (exs.length) setStepExample(stepEl, exs[0]);
+  }
+});
 
 // ---- fabrication
 fetch("assets/img/fab/fab.json").then((r) => r.json()).then((items) => {
   for (const it of items) {
     const fig = document.createElement("figure");
-    fig.innerHTML = `<div class="compare" data-ltag="rendering" data-rtag="stitch-out"></div><figcaption>${it.title} · ${hm(it.minutes)} · ${it.threads} thread loads</figcaption>`;
+    const time = it.minutes == null ? "" : ` · ${hm(it.minutes)}`;
+    fig.innerHTML = `<div class="compare" data-ltag="rendering" data-rtag="stitch-out"></div><figcaption>${it.title}${time} · ${it.threads} thread loads</figcaption>`;
     $("#fab").appendChild(fig);
     compare($(".compare", fig))(`assets/img/fab/${it.name}_render.jpg`, `assets/img/fab/${it.name}_photo.jpg`);
   }
@@ -272,22 +313,4 @@ fetch("assets/gallery/gallery.json").then((r) => r.json()).then((items) => {
   segButtons($("#gallery-tabs"), (b) => { for (const f of figs) f.hidden = b.dataset.set !== "all" && f.dataset.set !== b.dataset.set; });
   $("#lb-close").addEventListener("click", () => lb.close());
   lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
-});
-
-// ---- examples
-async function setExample(ex) {
-  if (!state.meta[ex]) state.meta[ex] = await (await fetch(url("meta.json", ex))).json();
-  state.ex = ex;
-  for (const b of $$("#examples button")) b.setAttribute("aria-pressed", String(b.dataset.ex === ex));
-  for (const f of listeners) f();
-}
-for (const a of $$("a[data-ex]")) a.addEventListener("click", (e) => { e.preventDefault(); setExample(a.dataset.ex); });
-fetch(`${DATA}/examples.json`).then((r) => r.json()).then((list) => {
-  for (const e of list) {
-    const b = document.createElement("button");
-    b.dataset.ex = e.name; b.title = e.title; b.innerHTML = `<img src="${DATA}/${e.name}/thumb.jpg" alt="${e.title}">`;
-    b.addEventListener("click", () => setExample(e.name));
-    $("#examples").appendChild(b);
-  }
-  setExample(list[0].name);
 });

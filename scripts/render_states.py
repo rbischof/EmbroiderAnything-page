@@ -1,25 +1,29 @@
 """Mitsuba renders of a sewn design in three states (fabric only, carpet only, all threads) in one camera frame,
-for compositing the sewing videos.  usage: render_states.py PATTERN.npz BOX_X0 BOX_Y0 BOX_X1 BOX_Y1 WIDTH SPP OUTDIR"""
-import os, sys, tempfile
-import numpy as np
-sys.path.insert(0, "/space/rabischof/embroidery/release/EmbroiderAnything")
-import mitsuba as mi
-mi.set_variant("cuda_ad_rgb")
-from embroidery import render as RD
+for compositing the sewing videos.  Uses the renderer of the paper's figures with the thread width of the sewn file.
+usage: render_states.py PATTERN.npz THREAD_MM X0 Y0 X1 Y1 WIDTH SPP OUTDIR"""
+import os
+import sys
+import tempfile
 
-pattern, box, width, spp, out = sys.argv[1], tuple(map(float, sys.argv[2:6])), int(sys.argv[6]), int(sys.argv[7]), sys.argv[8]
+import numpy as np
+
+os.environ["THREAD_MM"] = sys.argv[2]
+os.environ.setdefault("MI_VARIANT", "cuda_ad_rgb")
+os.environ.setdefault("MI_CALIB", "/space/rabischof/embroidery/page_build/mitsuba_calib.json")
+sys.path.insert(0, "/space/rabischof/embroidery/rerun2_repo/scripts/render")
+import mitsuba_embroidery as ME
+
+pattern, box, width, spp, out = sys.argv[1], tuple(map(float, sys.argv[3:7])), int(sys.argv[7]), int(sys.argv[8]), sys.argv[9]
 os.makedirs(out, exist_ok=True)
-S, C, L = RD.load_pattern(pattern)
+S, C, L = ME.load_pattern(pattern)
 P = np.concatenate(S); m = 0.04 * (P.max(0) - P.min(0)).max()
 design = (P[:, 0].min() - m, P[:, 1].min() - m, P[:, 0].max() + m, P[:, 1].max() + m)
-lookup = RD.lookup()
-for name, keep in (("fabric", []), ("carpet", [i for i in range(len(S)) if L[i] == 0]), ("full", list(range(len(S))))):
-	f = os.path.join(out, f"{name}.png")
-	if os.path.exists(f):
-		continue
-	with tempfile.TemporaryDirectory() as tmp:
-		spools = RD.write_curves([S[i] for i in keep], C[keep] if keep else C[:0], L[keep] if keep else L[:0], tmp)
-		scene = mi.load_dict(RD.scene_dict(spools, design, box, width, lookup))
-		img = sum(np.array(mi.render(scene, spp=spp // 8, seed=k)) for k in range(8)) / 8
-	mi.util.write_bitmap(f, img, write_async=False)
-	print(f, img.shape, flush=True)
+with tempfile.TemporaryDirectory() as tmp:
+	lookup = ME.cached_lookup(tmp)
+	for name, keep in (("fabric", []), ("carpet", [i for i in range(len(S)) if L[i] == 0]), ("full", list(range(len(S))))):
+		f = os.path.join(out, f"{name}.png")
+		if os.path.exists(f):
+			continue
+		d = os.path.join(tmp, name)
+		spools = ME.write_curves([S[i] for i in keep], C[keep] if keep else C[:0], L[keep] if keep else L[:0], d)
+		ME.render(ME.scene_dict(spools, design, ME.ortho(box, width), lookup), spp, f)

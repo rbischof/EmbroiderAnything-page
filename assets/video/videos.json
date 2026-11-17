@@ -1,30 +1,44 @@
 {
  "pomegranate": {
   "title": "Pomegranate",
-  "minutes": 166.5,
-  "threads": 43,
-  "stitches": 26514,
-  "cuts": 667
+  "minutes": 170.3,
+  "threads": 41,
+  "size_mm": 99.0
  },
  "cappuccino": {
   "title": "Cappuccino",
-  "minutes": 144.9,
-  "threads": 28,
-  "stitches": 21207,
-  "cuts": 592
+  "minutes": 98.4,
+  "threads": 41,
+  "size_mm": 99.0
  },
  "lighthouse": {
   "title": "Lighthouse",
-  "minutes": 67.2,
+  "minutes": 64.3,
   "threads": 38,
-  "stitches": 7007,
-  "cuts": 292
+  "size_mm": 99.0
  },
  "frogs": {
   "title": "Frogs",
-  "minutes": 86.0,
+  "minutes": 81.2,
   "threads": 37,
-  "stitches": 11708,
-  "cuts": 357
+  "size_mm": 99.0
+ },
+ "zebra50": {
+  "title": "Zebra, 50 mm",
+  "minutes": 82.5,
+  "threads": 8,
+  "size_mm": 50.0
+ },
+ "zebra99": {
+  "title": "Zebra, 99 mm",
+  "minutes": 258.1,
+  "threads": 12,
+  "size_mm": 99.0
+ },
+ "zebra145": {
+  "title": "Zebra, 145 mm",
+  "minutes": 248.9,
+  "threads": 10,
+  "size_mm": 145.0
  }
 }

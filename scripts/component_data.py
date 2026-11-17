@@ -252,8 +252,9 @@ def main(i, name, out, budget):
 	render([st[k] for k in carpet], co[carpet], la[carpet], f"{out}/render_carpet.jpg", 1300, box=design)
 	st_nr, co_nr, la_nr = stitches(img_g, labels, theta, s, ind, xaxis, yaxis, cfg, ridge=False)
 	render(st_nr, co_nr, la_nr, f"{out}/render_noridge.jpg", 1300, box=design)
-	st_no, co_no, la_no = stitches(img_g, labels, variants["no_ownership"], s, ind, xaxis, yaxis, cfg)
-	render(st_no, co_no, la_no, f"{out}/render_noownership.jpg", 1300, box=design)
+	for k in ("no_ownership", "no_luminance", "no_propagation"):            # stitches along the ablated fields
+		a_, b_, c_ = stitches(img_g, labels, variants[k], s, ind, xaxis, yaxis, cfg)
+		render(a_, b_, c_, f"{out}/render_{k.replace('_', '')}.jpg", 1300, box=design)
 	# strokes of each stage for the chaining view: pixel coordinates of the y-down grid image, simplified
 	def strokes_json(st, co, la):
 		out_ = []

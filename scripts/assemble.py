@@ -9,7 +9,8 @@ from PIL import Image
 
 B = sys.argv[1]
 PAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXAMPLES = [("rooster", "Rooster"), ("monarch", "Monarch"), ("mouse", "Mouse"), ("dog", "Dog"), ("balloons", "Balloons")]
+EXAMPLES = [("rooster", "Rooster"), ("monarch", "Monarch"), ("mouse", "Mouse"), ("dog", "Dog"), ("balloons", "Balloons"),
+            ("knit", "Knit"), ("ladder", "Ladder"), ("bunny", "Bunny")]
 
 # method examples
 data = os.path.join(PAGE, "assets", "data")

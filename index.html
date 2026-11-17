@@ -32,6 +32,12 @@
   <figure><video poster="assets/video/frogs_poster.jpg" autoplay muted loop playsinline preload="metadata"><source src="assets/video/frogs.webm" type="video/webm"><source src="assets/video/frogs.mp4" type="video/mp4"></video><figcaption data-cap="frogs"></figcaption></figure>
 </div>
 <p class="hero-note">Each pattern sewn in the machine's order; the ring marks the needle. At the end, the photograph of the real stitch-out.</p>
+<div class="sizes" id="sizes">
+  <figure style="flex: 50"><video poster="assets/video/zebra50_poster.jpg" autoplay muted loop playsinline preload="metadata"><source src="assets/video/zebra50.webm" type="video/webm"><source src="assets/video/zebra50.mp4" type="video/mp4"></video><figcaption>50 mm</figcaption></figure>
+  <figure style="flex: 99"><video poster="assets/video/zebra99_poster.jpg" autoplay muted loop playsinline preload="metadata"><source src="assets/video/zebra99.webm" type="video/webm"><source src="assets/video/zebra99.mp4" type="video/mp4"></video><figcaption>99 mm</figcaption></figure>
+  <figure style="flex: 145"><video poster="assets/video/zebra145_poster.jpg" autoplay muted loop playsinline preload="metadata"><source src="assets/video/zebra145.webm" type="video/webm"><source src="assets/video/zebra145.mp4" type="video/mp4"></video><figcaption>145 mm</figcaption></figure>
+</div>
+<p class="hero-note">One zebra at three sizes, drawn to scale. The thread keeps its width, so a larger pattern sews each stripe with more rows.</p>
 
 <section class="wrap" id="abstract">
   <h2>Abstract</h2>
@@ -40,10 +46,9 @@
 
 <section class="wrap" id="method">
   <h2>How it works</h2>
-  <p class="lead">Every step below runs on the image you pick. Drag the sliders and switch the views to see what each stage computes.</p>
-  <div class="examples" id="examples"><span class="label">Example:</span></div>
+  <p class="lead">Each step runs on an image where its effect is easy to see; the thumbnails switch to other examples. Drag the sliders and switch the views to see what each stage computes.</p>
 
-  <div class="step" id="s-features">
+  <div class="step" id="s-features" data-examples="rooster,dog,monarch">
     <div class="text">
       <div class="step-num">Step 1</div>
       <h3>Salient edges from DINOv3 features</h3>
@@ -61,7 +66,7 @@
     </div>
   </div>
 
-  <div class="step" id="s-topo">
+  <div class="step" id="s-topo" data-examples="monarch,rooster">
     <div class="text">
       <div class="step-num">Step 2</div>
       <h3>A topography with ridges along salient edges</h3>
@@ -85,11 +90,11 @@
     </div>
   </div>
 
-  <div class="step" id="s-seg">
+  <div class="step" id="s-seg" data-examples="balloons,rooster,monarch">
     <div class="text">
       <div class="step-num">Step 3</div>
       <h3>Segmentation: graph merge and blend merge</h3>
-      <p>The atomic segments are merged on their adjacency graph. A boundary weighs its edge strength times the difference between the features on its two sides, so an edge whose sides look alike, like a single hair, dissolves. The Felzenszwalb criterion merges across weak boundaries until K segments remain. The blend merge then joins neighbors that one pair of interleaved threads can reproduce.</p>
+      <p>The atomic segments are merged on their adjacency graph. A boundary weighs its edge strength times the difference between the features on its two sides, so an edge whose sides look alike, like a single hair, dissolves. The Felzenszwalb criterion merges across weak boundaries until K segments remain. The blend merge then joins neighbors that one pair of interleaved threads can reproduce: the shading of each balloon becomes a single segment.</p>
       <p class="readout" id="seg-readout"></p>
     </div>
     <div class="panel">
@@ -98,7 +103,7 @@
     </div>
   </div>
 
-  <div class="step" id="s-threads">
+  <div class="step" id="s-threads" data-examples="balloons,rooster">
     <div class="text">
       <div class="step-num">Step 4</div>
       <h3>Two threads per segment</h3>
@@ -107,32 +112,31 @@
     <div class="panel"><div class="compare" id="cmp-threads" data-left="render_carpet.jpg" data-right="render.jpg" data-ltag="carpet" data-rtag="carpet + top layer"></div></div>
   </div>
 
-  <div class="step" id="s-dir">
+  <div class="step" id="s-dir" data-examples="balloons,knit,ladder,bunny">
     <div class="text">
       <div class="step-num">Step 5</div>
       <h3>Stitch directions</h3>
-      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. Where the features are flat but the image is not, such as wood grain, a luminance term votes too. Plain surfaces take the direction of the structured area around them, weighted by a confidence. Switch the variants to see what each part contributes.</p>
+      <p>Stitches run along the iso-lines of the topography, the direction in which the features change least. Two additions make this work on real images. Plain surfaces, like a balloon, carry no direction of their own and take the direction of the structured area around them, so the stitches follow the rim. Where the features are flat but the image is not, like knit rows or wood grain, a luminance term lets the image's own lines guide the stitches.</p>
+      <p class="readout" id="dir-readout"></p>
     </div>
     <div class="panel">
-      <div class="view overlay"><img class="base" id="dir-base" alt="image"><img class="top" id="dir-lic" alt="direction field"></div>
-      <div class="controls">
-        <div class="seg" id="dir-var">
-          <button aria-pressed="true" data-file="lic_ours.jpg">ours</button>
-          <button aria-pressed="false" data-file="lic_no_luminance.jpg">no luminance term</button>
-          <button aria-pressed="false" data-file="lic_no_propagation.jpg">no propagation</button>
-          <button aria-pressed="false" data-file="confidence.jpg">confidence</button>
+      <div class="controls" style="margin-top:0">
+        <div class="seg" id="dir-abl">
+          <button aria-pressed="true" data-abl="nopropagation">without propagation</button>
+          <button aria-pressed="false" data-abl="noluminance">without the luminance term</button>
         </div>
       </div>
-      <div class="controls"><span class="readout">image</span><input type="range" id="dir-mix" min="0" max="100" value="90" aria-label="field opacity"><span class="readout">field</span></div>
+      <div class="compare" id="cmp-dir-field" style="margin-top:10px" data-ltag="without" data-rtag="ours"></div>
+      <div class="compare" id="cmp-dir-stitch" style="margin-top:10px" data-ltag="without" data-rtag="ours" data-zoom></div>
+      <p class="readout" style="margin-top:6px">Top: the direction field as streamlines. Bottom: the stitches. Click to zoom.</p>
     </div>
   </div>
 
-  <div class="step" id="s-own">
+  <div class="step" id="s-own" data-examples="dog,balloons">
     <div class="text">
       <div class="step-num">Step 6</div>
       <h3>Border ownership</h3>
-      <p>An edge where another part occludes a segment does not belong to that segment's structure, so its stitches should run straight into the edge instead of bending along it. Depth Anything V2 decides which side is closer, and the farther segment ignores the edge in a band along it.</p>
-      <p class="readout">Clearest on <a href="#s-own" data-ex="dog">the dog</a> and <a href="#s-own" data-ex="balloons">the balloons</a>.</p>
+      <p>An edge where another part occludes a segment does not belong to that segment's structure, so its stitches should run straight into the edge instead of bending along it. Depth Anything V2 decides which side is closer, and the farther segment ignores the edge in a band along it: the dog's fur continues behind the ring instead of circling it.</p>
     </div>
     <div class="panel">
       <div class="view"><img id="own-img" alt="depth or owned boundaries"></div>
@@ -144,21 +148,20 @@
           <button aria-pressed="false" data-file="lic_ours.jpg">field with</button>
         </div>
       </div>
-      <div class="compare" id="cmp-own" style="margin-top:10px" data-left="render_noownership.jpg" data-right="render.jpg" data-ltag="without ownership" data-rtag="with ownership"></div>
+      <div class="compare" id="cmp-own" style="margin-top:10px" data-left="render_noownership.jpg" data-right="render.jpg" data-ltag="without ownership" data-rtag="with ownership" data-zoom></div>
     </div>
   </div>
 
-  <div class="step" id="s-ridge">
+  <div class="step" id="s-ridge" data-examples="mouse">
     <div class="text">
       <div class="step-num">Step 7</div>
       <h3>Ridge threads</h3>
       <p>A whisker is narrower than one thread, and the watershed places it on a segment boundary, where the fill would sew it in pieces or not at all. Ridges of the edge strength that stand out from their neighborhood get a thread of their own along their centerline. Click to zoom.</p>
-      <p class="readout">Clearest on <a href="#s-ridge" data-ex="mouse">the mouse</a>.</p>
     </div>
-    <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads"></div></div>
+    <div class="panel"><div class="compare" id="cmp-ridge" data-left="render_noridge.jpg" data-right="render.jpg" data-ltag="without ridge threads" data-rtag="with ridge threads" data-zoom></div></div>
   </div>
 
-  <div class="step" id="s-chain">
+  <div class="step" id="s-chain" data-examples="rooster">
     <div class="text">
       <div class="step-num">Step 8</div>
       <h3>From rows to machine routes</h3>
@@ -178,7 +181,7 @@
     </div>
   </div>
 
-  <div class="step" id="s-budget">
+  <div class="step" id="s-budget" data-examples="rooster">
     <div class="text">
       <div class="step-num">Step 9</div>
       <h3>A machine-time budget</h3>

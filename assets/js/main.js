@@ -19,13 +19,6 @@ function pixels(img) {
   return g.getImageData(0, 0, c.width, c.height);
 }
 
-// ---- theme
-$("#theme").addEventListener("click", () => {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
-});
-
 // ---- videos: play only while visible; no autoplay for reduced motion
 for (const v of $$("#hero video, #sizes video")) {
   if (reduceMotion) { v.autoplay = false; v.pause(); v.controls = true; continue; }
@@ -53,7 +46,7 @@ function segButtons(group, onPick) {
 const ZOOM = 2.6;                                                   // as .compare.zoomed in the CSS
 function compare(el) {
   el.innerHTML = `<img class="left" alt=""><img class="right" alt=""><div class="handle"></div>
-    <span class="tag l">${el.dataset.ltag}</span><span class="tag r">${el.dataset.rtag}</span>`;
+    <span class="cmp-tag l">${el.dataset.ltag}</span><span class="cmp-tag r">${el.dataset.rtag}</span>`;
   el.tabIndex = 0;
   const right = $(".right", el), handle = $(".handle", el);
   let x = 50, down = null, org = null;                              // org: the zoom's transform origin, as fractions
@@ -174,7 +167,7 @@ function floodPlay(on) {
 }
 $("#flood-level").addEventListener("input", (e) => { floodPlay(false); flood.level = +e.target.value / 1000; floodDraw(); });
 $("#flood-play").addEventListener("click", () => floodPlay(!flood.playing));
-new IntersectionObserver(([e]) => { flood.visible = e.isIntersecting; floodPlay(flood.playing); }).observe($("#s-topo .panel"));
+new IntersectionObserver(([e]) => { flood.visible = e.isIntersecting; floodPlay(flood.playing); }).observe($("#s-topo .fig"));
 onStep("s-topo", floodLoad);
 floodPlay(flood.playing);
 
@@ -193,7 +186,7 @@ async function topoInit() {
   controls.enableDamping = true;
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(el); resize();
-  topo = { THREE, scene, mesh: null, points: null, mat: null, tex: "strength.jpg" };
+  topo = { THREE, scene, camera, controls, mesh: null, points: null, mat: null, tex: "strength.jpg" };
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
   await topoBuild();
 }
@@ -232,6 +225,10 @@ async function topoBuild() {
     z = o;
   }
   const PW = 2 * Math.min(aspect, 1.6), PH = PW / aspect, Z = 0.25;
+  // the view takes the image's shape, as the flood canvas beside it; the camera backs off until the plane fits
+  $("#topo3d").style.aspectRatio = `${W} / ${H}`;
+  const fit = 1.1 * Math.max(PH, PW / aspect) / (2 * Math.tan((topo.camera.fov / 2) * Math.PI / 180));
+  topo.camera.position.set(0, -1.15, 2.35).setLength(fit); topo.controls.target.set(0, 0, 0); topo.controls.update();
   const geo = new THREE.PlaneGeometry(PW, PH, nx - 1, ny - 1);
   const pos = geo.attributes.position;
   for (let k = 0; k < nx * ny; k++) pos.setZ(k, z[k] * Z);
@@ -280,7 +277,7 @@ async function chainDraw() {
   const m = await meta(chain.ex), c = $("#chain");
   c.width = m.width; c.height = m.height;
   const g = c.getContext("2d");
-  g.fillStyle = "#faf8f5"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = Math.max(1, m.width / 900);
   const st = chain.data[chain.stage];
   for (const s of st.strokes) {
@@ -315,7 +312,7 @@ fetch(`${DATA}/examples.json`).then((r) => r.json()).then((list) => {
     const exs = stepEl.dataset.examples.split(",").filter((e) => title[e]);
     if (exs.length > 1) {
       const box = document.createElement("div");
-      box.className = "examples"; box.innerHTML = `<span class="label">Example:</span>`;
+      box.className = "examples"; box.innerHTML = `<span class="ex-label">Example:</span>`;
       for (const ex of exs) {
         const b = document.createElement("button");
         b.dataset.ex = ex; b.title = title[ex]; b.innerHTML = `<img src="${DATA}/${ex}/thumb.jpg" alt="${title[ex]}">`;
